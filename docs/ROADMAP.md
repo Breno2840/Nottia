@@ -50,4 +50,21 @@
 
 ## Estado atual
 
+### Implementado nesta branch
+- Cinco paletas Material 3 e modos claro/escuro/sistema.
+- Persistência local das preferências de aparência.
+- Banco SQLite local com tabela de notas e ordenação por fixação e atualização.
+- Criar, editar, excluir, fixar e pesquisar notas de texto.
+- Tela de configurações e tela Sobre com créditos.
+
+### Próximas etapas
+- Testar a compilação e executar análise estática em ambiente Flutter.
+- Melhorar organização das notas (arquivamento e categorias).
+- Adicionar notas de desenho e editor misto.
+- Implementar lembretes e notificações.
+- Implementar criptografia local, senha e biometria.
+- Implementar exportação e restauração dos dois formatos de backup.
+
+**Nota de segurança:** nesta etapa o SQLite armazena as notas sem criptografia. Não inserir dados sensíveis reais até a camada de criptografia ser implementada e validada.
+
 A fundação inicial inclui seleção de paleta e modo claro/escuro durante a sessão, tela de configurações e tela Sobre. Persistência das preferências, banco de dados, funcionalidades de notas, desenho, lembretes, autenticação e backup ainda serão implementados.
