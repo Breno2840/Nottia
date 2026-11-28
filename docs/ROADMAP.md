@@ -65,13 +65,12 @@
 - Banco SQLite local com migrações versionadas.
 - Criar, editar, mover para lixeira, restaurar, excluir definitivamente, fixar e pesquisar notas.
 - Lixeira com retenção de 30 dias e limpeza de itens expirados ao abrir o banco/lixeira.
-- Editor com texto e desenho vetorial editável, com cores, espessura, desfazer e refazer.
+- Editor com texto e desenho vetorial editável, com caneta, borracha, marca-texto, cores, espessura, desfazer e refazer.
 - Tela de configurações e tela Sobre com créditos.
 
 ### Próximas etapas
-- Lixeira com exclusão lógica, restauração e limpeza automática após 30 dias.
 - Melhorar organização das notas (arquivamento e categorias).
-- Aprimorar ferramentas de desenho (borracha, marca-texto e pré-visualização do desenho nas notas).
+- Adicionar pré-visualização visual dos desenhos diretamente nos cartões das notas.
 - Implementar lembretes e notificações.
 - Implementar criptografia local, senha e biometria.
 - Implementar exportação e restauração dos dois formatos.
