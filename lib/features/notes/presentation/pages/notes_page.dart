@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/database/app_database.dart';
 import '../../domain/models/note.dart';
 import 'note_editor_page.dart';
+import 'trash_page.dart';
 
 class NotesPage extends StatefulWidget {
   const NotesPage({required this.onOpenSettings, super.key});
@@ -72,11 +73,11 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Future<void> _deleteNote(Note note) async {
-    await _database.deleteNote(note.id);
+    await _database.moveToTrash(note.id);
     await _loadNotes();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nota excluída.')),
+      const SnackBar(content: Text('Nota movida para a lixeira. Você poderá recuperá-la por 30 dias.')),
     );
   }
 
@@ -99,6 +100,16 @@ class _NotesPageState extends State<NotesPage> {
         title: const Text('Nottia',
             style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
+          IconButton(
+            tooltip: 'Lixeira',
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const TrashPage()),
+              );
+              await _loadNotes();
+            },
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
           IconButton(
             tooltip: 'Configurações',
             onPressed: widget.onOpenSettings,
