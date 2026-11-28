@@ -19,11 +19,12 @@ Aplicativo de notas desenvolvido em Flutter, com foco em simplicidade, organiza�
 - Tela inicial, configurações e tela Sobre com créditos.
 - Notas locais: criar, editar, mover para a lixeira, fixar e pesquisar usando SQLite.
 - Lixeira com restauração, exclusão definitiva e remoção automática após 30 dias.
+- Editor inicial de desenho vetorial integrado às notas, com cores, espessura, desfazer e refazer.
 - Preferências de paleta e modo de exibição salvas localmente.
 - Teste inicial do modelo de nota e GitHub Actions para análise/testes Flutter.
 - Planejamento do produto em `docs/ROADMAP.md`.
 
-A camada de criptografia ainda não foi implementada; nesta fase, as notas são armazenadas sem criptografia no SQLite.
+A camada de criptografia ainda não foi implementada; nesta fase, as notas e desenhos são armazenados sem criptografia no SQLite.
 
 ## Decisões do produto
 
