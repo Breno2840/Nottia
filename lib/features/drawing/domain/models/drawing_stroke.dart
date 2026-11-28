@@ -1,25 +1,31 @@
 import 'dart:convert';
 import 'dart:ui';
 
+enum DrawingTool { pen, highlighter, eraser }
+
 class DrawingStroke {
   const DrawingStroke({
     required this.points,
     required this.color,
     required this.width,
+    this.tool = DrawingTool.pen,
   });
 
   final List<Offset> points;
   final int color;
   final double width;
+  final DrawingTool tool;
 
   Map<String, Object> toMap() => {
         'points': points.map((point) => [point.dx, point.dy]).toList(),
         'color': color,
         'width': width,
+        'tool': tool.name,
       };
 
   factory DrawingStroke.fromMap(Map<String, dynamic> map) {
     final rawPoints = map['points'] as List<dynamic>;
+    final toolName = map['tool'] as String?;
     return DrawingStroke(
       points: rawPoints
           .map((point) => Offset(
@@ -29,6 +35,10 @@ class DrawingStroke {
           .toList(growable: false),
       color: map['color'] as int,
       width: (map['width'] as num).toDouble(),
+      tool: DrawingTool.values.firstWhere(
+        (tool) => tool.name == toolName,
+        orElse: () => DrawingTool.pen,
+      ),
     );
   }
 
