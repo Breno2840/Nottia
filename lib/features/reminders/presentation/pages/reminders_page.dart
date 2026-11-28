@@ -53,16 +53,16 @@ class _RemindersPageState extends State<RemindersPage> {
     return null;
   }
 
-  Future<void> _createReminder() async {
-    final titleController = TextEditingController();
-    DateTime selected = DateTime.now().add(const Duration(hours: 1));
-    String? noteId;
+  Future<void> _createReminder([NoteReminder? existing]) async {
+    final titleController = TextEditingController(text: existing?.title ?? '');
+    DateTime selected = existing?.scheduledAt ?? DateTime.now().add(const Duration(hours: 1));
+    String? noteId = existing?.noteId;
 
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: const Text('Novo lembrete'),
+          title: Text(existing == null ? 'Novo lembrete' : 'Editar lembrete'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -139,7 +139,7 @@ class _RemindersPageState extends State<RemindersPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Agendar'),
+              child: Text(existing == null ? 'Agendar' : 'Salvar'),
             ),
           ],
         ),
@@ -162,13 +162,14 @@ class _RemindersPageState extends State<RemindersPage> {
       return;
     }
 
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final id = existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString();
     final reminder = NoteReminder(
       id: id,
       title: title,
       scheduledAt: selected,
-      createdAt: DateTime.now(),
+      createdAt: existing?.createdAt ?? DateTime.now(),
       noteId: noteId,
+      isCompleted: false,
     );
 
     final service = ReminderNotificationService.instance;
@@ -178,6 +179,7 @@ class _RemindersPageState extends State<RemindersPage> {
       if (!granted) {
         throw StateError('Permita notificações para receber seus lembretes.');
       }
+      if (existing != null) await service.cancel(existing.id);
       await _database.saveReminder(reminder);
       saved = true;
       await service.schedule(
@@ -189,7 +191,16 @@ class _RemindersPageState extends State<RemindersPage> {
       await _load();
     } catch (error) {
       await service.cancel(id);
-      if (saved) await _database.deleteReminder(id);
+      if (saved) {
+        if (existing == null) {
+          await _database.deleteReminder(id);
+        } else {
+          await _database.saveReminder(existing);
+          if (!existing.isCompleted && existing.scheduledAt.isAfter(DateTime.now())) {
+            await service.schedule(id: existing.id, title: existing.title, scheduledAt: existing.scheduledAt);
+          }
+        }
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Não foi possível agendar: $error')),
@@ -276,10 +287,15 @@ class _RemindersPageState extends State<RemindersPage> {
                           '${linked == null ? '' : '\nNota: ${linked.title.isEmpty ? 'Sem título' : linked.title}'}',
                         ),
                         isThreeLine: linked != null,
-                        trailing: IconButton(
-                          tooltip: 'Excluir lembrete',
-                          onPressed: () => _delete(reminder),
-                          icon: const Icon(Icons.delete_outline_rounded),
+                        trailing: PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == 'edit') _createReminder(reminder);
+                            if (value == 'delete') _delete(reminder);
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('Editar')),
+                            PopupMenuItem(value: 'delete', child: Text('Excluir')),
+                          ],
                         ),
                       ),
                     );
