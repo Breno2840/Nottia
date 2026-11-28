@@ -171,20 +171,25 @@ class _RemindersPageState extends State<RemindersPage> {
       noteId: noteId,
     );
 
+    final service = ReminderNotificationService.instance;
+    var saved = false;
     try {
-      final service = ReminderNotificationService.instance;
-      await service.requestPermissions();
+      final granted = await service.requestPermissions();
+      if (!granted) {
+        throw StateError('Permita notificações para receber seus lembretes.');
+      }
+      await _database.saveReminder(reminder);
+      saved = true;
       await service.schedule(
         id: id,
         title: title,
         scheduledAt: selected,
-        noteTitle: noteId == null
-            ? null
-            : _findNote(noteId)?.title,
+        noteTitle: _findNote(noteId)?.title,
       );
-      await _database.saveReminder(reminder);
       await _load();
     } catch (error) {
+      await service.cancel(id);
+      if (saved) await _database.deleteReminder(id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Não foi possível agendar: $error')),
