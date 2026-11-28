@@ -22,11 +22,7 @@ class DrawingCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final canvasSize = Size(
-          constraints.maxWidth,
-          constraints.maxHeight,
-        );
-
+        final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
         Offset normalize(Offset point) => Offset(
               canvasSize.width == 0 ? 0 : point.dx / canvasSize.width,
               canvasSize.height == 0 ? 0 : point.dy / canvasSize.height,
@@ -67,6 +63,44 @@ class _DrawingPainter extends CustomPainter {
   final DrawingStroke? currentStroke;
   final Color backgroundColor;
 
+  void _drawStroke(Canvas canvas, Size size, DrawingStroke stroke) {
+    if (stroke.points.isEmpty) return;
+    final isHighlighter = stroke.tool == DrawingTool.highlighter;
+    final paint = Paint()
+      ..color = Color(stroke.color).withValues(
+        alpha: isHighlighter ? 0.28 : 1,
+      )
+      ..strokeWidth = stroke.width * (isHighlighter ? 3 : 1)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke
+      ..blendMode = stroke.tool == DrawingTool.eraser
+          ? BlendMode.clear
+          : BlendMode.srcOver;
+
+    Offset scale(Offset point) => Offset(
+          point.dx * size.width,
+          point.dy * size.height,
+        );
+
+    if (stroke.points.length == 1) {
+      canvas.drawCircle(
+        scale(stroke.points.first),
+        paint.strokeWidth / 2,
+        paint..style = PaintingStyle.fill,
+      );
+      return;
+    }
+
+    final first = scale(stroke.points.first);
+    final path = Path()..moveTo(first.dx, first.dy);
+    for (final point in stroke.points.skip(1)) {
+      final scaled = scale(point);
+      path.lineTo(scaled.dx, scaled.dy);
+    }
+    canvas.drawPath(path, paint);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawColor(backgroundColor, BlendMode.src);
@@ -74,34 +108,7 @@ class _DrawingPainter extends CustomPainter {
       ...strokes,
       if (currentStroke != null) currentStroke!,
     ]) {
-      if (stroke.points.isEmpty) continue;
-      final paint = Paint()
-        ..color = Color(stroke.color)
-        ..strokeWidth = stroke.width
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..style = PaintingStyle.stroke;
-      Offset scale(Offset point) => Offset(
-            point.dx * size.width,
-            point.dy * size.height,
-          );
-      if (stroke.points.length == 1) {
-        canvas.drawCircle(
-          scale(stroke.points.first),
-          stroke.width / 2,
-          paint..style = PaintingStyle.fill,
-        );
-        continue;
-      }
-      final path = Path()..moveTo(
-          scale(stroke.points.first).dx,
-          scale(stroke.points.first).dy,
-        );
-      for (final point in stroke.points.skip(1)) {
-        final scaled = scale(point);
-        path.lineTo(scaled.dx, scaled.dy);
-      }
-      canvas.drawPath(path, paint);
+      _drawStroke(canvas, size, stroke);
     }
   }
 
