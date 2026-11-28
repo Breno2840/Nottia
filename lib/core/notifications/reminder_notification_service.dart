@@ -33,6 +33,16 @@ class ReminderNotificationService {
     return notifications;
   }
 
+  // Stable across app launches and Dart processes; String.hashCode is not a
+  // persistence contract and must not be used for scheduled notification IDs.
+  static int notificationIdFor(String id) {
+    var hash = 0x811c9dc5;
+    for (final unit in id.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
+    }
+    return hash;
+  }
+
   Future<void> schedule({
     required String id,
     required String title,
@@ -45,7 +55,7 @@ class ReminderNotificationService {
       throw ArgumentError('O horário do lembrete precisa estar no futuro.');
     }
     await _plugin.zonedSchedule(
-      id.hashCode,
+      notificationIdFor(id),
       title,
       noteTitle == null ? 'Lembrete do Nottia' : 'Nota: $noteTitle',
       when,
@@ -65,6 +75,6 @@ class ReminderNotificationService {
 
   Future<void> cancel(String id) async {
     await initialize();
-    await _plugin.cancel(id.hashCode);
+    await _plugin.cancel(notificationIdFor(id));
   }
 }
