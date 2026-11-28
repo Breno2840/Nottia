@@ -90,8 +90,14 @@ class _TrashPageState extends State<TrashPage> {
   }
 
   String _remainingLabel(Note note) {
-    // The database stores deletion time; the page fetches the raw value below.
-    return 'Exclusão automática em até 30 dias';
+    final deletedAt = note.deletedAt;
+    if (deletedAt == null) return 'Exclusão automática em até 30 dias';
+    final expiresAt = deletedAt.toLocal().add(const Duration(days: 30));
+    final remaining = expiresAt.difference(DateTime.now()).inDays;
+    if (remaining <= 0) return 'Exclusão automática em breve';
+    return remaining == 1
+        ? 'Falta 1 dia para a exclusão definitiva'
+        : 'Faltam $remaining dias para a exclusão definitiva';
   }
 
   @override
