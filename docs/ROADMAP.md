@@ -34,6 +34,15 @@
 - Notas compostas somente por desenho.
 - Desenhos persistidos em formato editável (traços/vetores), não apenas como imagem achatada.
 
+### Lixeira — requisito confirmado
+- Excluir uma nota deve movê-la para a Lixeira, não apagá-la imediatamente.
+- Notas na Lixeira permanecem recuperáveis por 30 dias a partir da exclusão.
+- Ao restaurar, a nota volta à lista normal preservando seu conteúdo.
+- O usuário poderá excluir definitivamente uma nota antes do prazo.
+- Após 30 dias, a exclusão definitiva será automática.
+- A lixeira terá ação para esvaziar tudo, com confirmação explícita.
+- A exclusão definitiva deve remover também os dados associados à nota (por exemplo, desenhos e anexos) quando esses recursos existirem.
+
 ### Outros recursos
 - Lembretes locais associados às notas.
 - Tela Sobre com créditos de Breno2840, versão, informações de privacidade e licenças de terceiros.
@@ -41,9 +50,9 @@
 ## Etapas de implementação
 
 1. Fundação: estrutura, navegação, temas e configurações.
-2. Notas: criação, edição, exclusão, pesquisa e organização.
+2. Notas: criação, edição, exclusão lógica, pesquisa, fixação e lixeira de 30 dias.
 3. Desenho: ferramentas, persistência vetorial, desfazer e refazer.
-4. Lembretes: agendamento, notificações e conclusão.
+4. Lembretes: agendamento e notificações locais.
 5. Segurança: criptografia, gerenciamento de chaves, senha e biometria.
 6. Backup: exportação e restauração nos dois formatos.
 7. Finalização: tela Sobre, acessibilidade, testes e revisão.
@@ -54,17 +63,16 @@
 - Cinco paletas Material 3 e modos claro/escuro/sistema.
 - Persistência local das preferências de aparência.
 - Banco SQLite local com tabela de notas e ordenação por fixação e atualização.
-- Criar, editar, excluir, fixar e pesquisar notas de texto.
+- Criar, editar, excluir permanentemente, fixar e pesquisar notas de texto.
 - Tela de configurações e tela Sobre com créditos.
 
 ### Próximas etapas
-- Testar a compilação e executar análise estática em ambiente Flutter.
+- Lixeira com exclusão lógica, restauração e limpeza automática após 30 dias.
 - Melhorar organização das notas (arquivamento e categorias).
 - Adicionar notas de desenho e editor misto.
 - Implementar lembretes e notificações.
 - Implementar criptografia local, senha e biometria.
-- Implementar exportação e restauração dos dois formatos de backup.
+- Implementar exportação e restauração dos dois formatos.
+- Executar análise estática e testes no CI.
 
 **Nota de segurança:** nesta etapa o SQLite armazena as notas sem criptografia. Não inserir dados sensíveis reais até a camada de criptografia ser implementada e validada.
-
-A fundação inicial inclui seleção de paleta e modo claro/escuro durante a sessão, tela de configurações e tela Sobre. Persistência das preferências, banco de dados, funcionalidades de notas, desenho, lembretes, autenticação e backup ainda serão implementados.
