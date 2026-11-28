@@ -13,6 +13,7 @@ class NottiaApp extends StatefulWidget {
 }
 
 class _NottiaAppState extends State<NottiaApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   NottiaPalette _palette = NottiaPalette.lavender;
   ThemeMode _themeMode = ThemeMode.system;
   bool _preferencesLoaded = false;
@@ -47,9 +48,25 @@ class _NottiaAppState extends State<NottiaApp> {
     AppPreferences.saveThemeMode(value.index);
   }
 
+  void _openSettings() {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(
+          palette: _palette,
+          themeMode: _themeMode,
+          onPaletteChanged: _setPalette,
+          onThemeModeChanged: _setThemeMode,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'Nottia',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(_palette),
@@ -57,20 +74,7 @@ class _NottiaAppState extends State<NottiaApp> {
       themeMode: _themeMode,
       home: !_preferencesLoaded
           ? const _AppLoadingPage()
-          : NotesPage(
-              onOpenSettings: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SettingsPage(
-                      palette: _palette,
-                      themeMode: _themeMode,
-                      onPaletteChanged: _setPalette,
-                      onThemeModeChanged: _setThemeMode,
-                    ),
-                  ),
-                );
-              },
-            ),
+          : NotesPage(onOpenSettings: _openSettings),
     );
   }
 }
