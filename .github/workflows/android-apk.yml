@@ -25,6 +25,9 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.breno2840 --project-name nottia .
 
+      - name: Remove generated Flutter sample test
+        run: rm -f test/widget_test.dart
+
       - name: Configure scheduled notification receivers
         run: |
           python3 - <<'PY'
