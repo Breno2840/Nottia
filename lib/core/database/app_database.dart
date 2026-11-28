@@ -66,6 +66,8 @@ class AppDatabase {
 
   Future<List<Note>> getTrash() async {
     final db = await database;
+    final cutoff = DateTime.now().toUtc().subtract(const Duration(days: 30)).toIso8601String();
+    await db.delete('notes', where: 'deleted_at IS NOT NULL AND deleted_at <= ?', whereArgs: [cutoff]);
     final rows = await db.query(
       'notes',
       where: 'deleted_at IS NOT NULL',
