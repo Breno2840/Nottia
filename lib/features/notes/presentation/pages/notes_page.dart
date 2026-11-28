@@ -4,6 +4,7 @@ import '../../../../core/database/app_database.dart';
 import '../../domain/models/note.dart';
 import 'note_editor_page.dart';
 import 'trash_page.dart';
+import '../../../reminders/presentation/pages/reminders_page.dart';
 
 class NotesPage extends StatefulWidget {
   const NotesPage({required this.onOpenSettings, super.key});
@@ -103,6 +104,17 @@ class _NotesPageState extends State<NotesPage> {
         title: const Text('Nottia',
             style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
+          IconButton(
+            tooltip: 'Lembretes',
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RemindersPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
           IconButton(
             tooltip: 'Lixeira',
             onPressed: () async {
