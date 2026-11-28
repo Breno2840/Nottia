@@ -7,6 +7,7 @@ class Note {
     required this.updatedAt,
     this.isPinned = false,
     this.isArchived = false,
+    this.deletedAt,
   });
 
   final String id;
@@ -16,6 +17,7 @@ class Note {
   final DateTime updatedAt;
   final bool isPinned;
   final bool isArchived;
+  final DateTime? deletedAt;
 
   factory Note.fromMap(Map<String, Object?> map) => Note(
         id: map['id']! as String,
@@ -25,6 +27,9 @@ class Note {
         updatedAt: DateTime.parse(map['updated_at']! as String),
         isPinned: (map['is_pinned']! as int) == 1,
         isArchived: (map['is_archived']! as int) == 1,
+        deletedAt: map['deleted_at'] == null
+            ? null
+            : DateTime.parse(map['deleted_at']! as String),
       );
 
   Map<String, Object?> toMap() => {
@@ -35,5 +40,6 @@ class Note {
         'updated_at': updatedAt.toIso8601String(),
         'is_pinned': isPinned ? 1 : 0,
         'is_archived': isArchived ? 1 : 0,
+        'deleted_at': deletedAt?.toUtc().toIso8601String(),
       };
 }
