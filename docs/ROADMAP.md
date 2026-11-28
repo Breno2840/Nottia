@@ -66,12 +66,13 @@
 - Criar, editar, mover para lixeira, restaurar, excluir definitivamente, fixar e pesquisar notas.
 - Lixeira com retenção de 30 dias e limpeza de itens expirados ao abrir o banco/lixeira.
 - Editor com texto e desenho vetorial editável, com caneta, borracha, marca-texto, cores, espessura, desfazer e refazer.
+- Primeira versão de lembretes locais: agendamento por data/hora, vínculo opcional com nota, concluir e excluir.
 - Tela de configurações e tela Sobre com créditos.
 
 ### Próximas etapas
 - Melhorar organização das notas (arquivamento e categorias).
 - Adicionar pré-visualização visual dos desenhos diretamente nos cartões das notas.
-- Implementar lembretes e notificações.
+- Revisar e validar lembretes locais, permissões Android e comportamento após reinicialização.
 - Implementar criptografia local, senha e biometria.
 - Implementar exportação e restauração dos dois formatos.
 - Executar análise estática e testes no CI.
