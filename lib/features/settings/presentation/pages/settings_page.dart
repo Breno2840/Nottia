@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../about/presentation/pages/about_page.dart';
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({
     required this.palette,
     required this.themeMode,
@@ -16,6 +16,21 @@ class SettingsPage extends StatelessWidget {
   final ThemeMode themeMode;
   final ValueChanged<NottiaPalette> onPaletteChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  late NottiaPalette _palette;
+  late ThemeMode _themeMode;
+
+  @override
+  void initState() {
+    super.initState();
+    _palette = widget.palette;
+    _themeMode = widget.themeMode;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +59,11 @@ class SettingsPage extends StatelessWidget {
                 for (final option in NottiaPalette.values)
                   RadioListTile<NottiaPalette>(
                     value: option,
-                    groupValue: palette,
+                    groupValue: _palette,
                     onChanged: (value) {
-                      if (value != null) onPaletteChanged(value);
+                      if (value == null) return;
+                      setState(() => _palette = value);
+                      widget.onPaletteChanged(value);
                     },
                     title: Text(option.label),
                     secondary: CircleAvatar(
@@ -80,9 +97,11 @@ class SettingsPage extends StatelessWidget {
                 label: Text('Escuro'),
               ),
             ],
-            selected: {themeMode},
+            selected: {_themeMode},
             onSelectionChanged: (selection) {
-              onThemeModeChanged(selection.first);
+              final value = selection.first;
+              setState(() => _themeMode = value);
+              widget.onThemeModeChanged(value);
             },
           ),
           const SizedBox(height: 28),
