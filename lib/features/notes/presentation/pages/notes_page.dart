@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 class NotesPage extends StatelessWidget {
-  const NotesPage({super.key});
+  const NotesPage({required this.onOpenSettings, super.key});
+
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -19,6 +21,11 @@ class NotesPage extends StatelessWidget {
             onPressed: () {},
             icon: const Icon(Icons.search_rounded),
           ),
+          IconButton(
+            tooltip: 'Configurações',
+            onPressed: onOpenSettings,
+            icon: const Icon(Icons.tune_rounded),
+          ),
           const SizedBox(width: 4),
         ],
       ),
@@ -28,12 +35,20 @@ class NotesPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.note_alt_outlined,
-                size: 64,
-                color: colorScheme.primary,
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Icon(
+                  Icons.note_alt_outlined,
+                  size: 48,
+                  color: colors.onPrimaryContainer,
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               Text(
                 'Suas ideias começam aqui',
                 textAlign: TextAlign.center,
@@ -44,7 +59,7 @@ class NotesPage extends StatelessWidget {
                 'Crie sua primeira nota e deixe tudo organizado.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                     ),
               ),
             ],
