@@ -2,6 +2,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../../features/notes/domain/models/note.dart';
+import '../../features/reminders/domain/models/note_reminder.dart';
 
 class AppDatabase {
   AppDatabase._();
@@ -14,7 +15,7 @@ class AppDatabase {
     final root = await getDatabasesPath();
     _database = await openDatabase(
       p.join(root, 'nottia.db'),
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE notes (
@@ -35,6 +36,8 @@ class AppDatabase {
         await db.execute(
           'CREATE INDEX notes_deleted_at_idx ON notes(deleted_at)',
         );
+        await db.execute('CREATE TABLE reminders (id TEXT PRIMARY KEY, title TEXT NOT NULL, scheduled_at TEXT NOT NULL, created_at TEXT NOT NULL, note_id TEXT, is_completed INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(note_id) REFERENCES notes(id) ON DELETE SET NULL)');
+        await db.execute('CREATE INDEX reminders_scheduled_at_idx ON reminders(scheduled_at)');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -45,6 +48,10 @@ class AppDatabase {
         }
         if (oldVersion < 3) {
           await db.execute('ALTER TABLE notes ADD COLUMN drawing_data TEXT');
+        }
+        if (oldVersion < 4) {
+          await db.execute('CREATE TABLE reminders (id TEXT PRIMARY KEY, title TEXT NOT NULL, scheduled_at TEXT NOT NULL, created_at TEXT NOT NULL, note_id TEXT, is_completed INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(note_id) REFERENCES notes(id) ON DELETE SET NULL)');
+          await db.execute('CREATE INDEX reminders_scheduled_at_idx ON reminders(scheduled_at)');
         }
       },
     );
@@ -134,6 +141,26 @@ class AppDatabase {
     );
   }
 
+  Future<List<NoteReminder>> getReminders() async {
+    final db = await database;
+    final rows = await db.query('reminders', orderBy: 'is_completed ASC, scheduled_at ASC');
+    return rows.map(NoteReminder.fromMap).toList(growable: false);
+  }
+
+  Future<void> saveReminder(NoteReminder reminder) async {
+    final db = await database;
+    await db.insert('reminders', reminder.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> setReminderCompleted(String id, bool completed) async {
+    final db = await database;
+    await db.update('reminders', {'is_completed': completed ? 1 : 0}, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteReminder(String id) async {
+    final db = await database;
+    await db.delete('reminders', where: 'id = ?', whereArgs: [id]);
+  }
   Future<void> setPinned(String id, bool pinned) async {
     final db = await database;
     await db.update(
