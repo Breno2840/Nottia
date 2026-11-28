@@ -18,6 +18,7 @@ class _DrawingPageState extends State<DrawingPage> {
   DrawingStroke? _current;
   Color _color = const Color(0xFF29252F);
   double _width = 4;
+  DrawingTool _tool = DrawingTool.pen;
 
   @override
   void initState() {
@@ -32,6 +33,7 @@ class _DrawingPageState extends State<DrawingPage> {
         points: [point],
         color: _color.toARGB32(),
         width: _width,
+        tool: _tool,
       );
     });
   }
@@ -44,6 +46,7 @@ class _DrawingPageState extends State<DrawingPage> {
         points: [...stroke.points, point],
         color: stroke.color,
         width: stroke.width,
+        tool: stroke.tool,
       );
     });
   }
@@ -121,31 +124,61 @@ class _DrawingPageState extends State<DrawingPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
               children: [
-                for (final color in palette)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => setState(() => _color = color),
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _color == color
-                                ? colors.primary
-                                : colors.outlineVariant,
-                            width: _color == color ? 3 : 1,
+                _toolButton(DrawingTool.pen, 'Caneta', Icons.edit_rounded),
+                _toolButton(
+                  DrawingTool.highlighter,
+                  'Marca-texto',
+                  Icons.border_color_rounded,
+                ),
+                _toolButton(
+                  DrawingTool.eraser,
+                  'Borracha',
+                  Icons.auto_fix_normal_rounded,
+                ),
+              ],
+            ),
+          ),
+          if (_tool != DrawingTool.eraser)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  for (final color in palette)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => setState(() => _color = color),
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _color == color
+                                  ? colors.primary
+                                  : colors.outlineVariant,
+                              width: _color == color ? 3 : 1,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+            child: Row(
+              children: [
+                const Text('Espessura'),
                 const Spacer(),
                 Text('${_width.toStringAsFixed(0)} px'),
               ],
@@ -183,6 +216,15 @@ class _DrawingPageState extends State<DrawingPage> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _toolButton(DrawingTool tool, String label, IconData icon) {
+    return ChoiceChip(
+      selected: _tool == tool,
+      avatar: Icon(icon, size: 18),
+      label: Text(label),
+      onSelected: (_) => setState(() => _tool = tool),
     );
   }
 }
