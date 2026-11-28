@@ -52,7 +52,7 @@ class _NotesPageState extends State<NotesPage> {
 
   Future<void> _editNote([Note? note]) async {
     final result = await Navigator.of(context).push<
-        ({String title, String content})>(
+        ({String title, String content, String? drawingData})>(
       MaterialPageRoute(
         builder: (_) => NoteEditorPage(note: note),
       ),
@@ -67,6 +67,7 @@ class _NotesPageState extends State<NotesPage> {
       createdAt: note?.createdAt ?? now,
       updatedAt: now,
       isPinned: note?.isPinned ?? false,
+      drawingData: result.drawingData,
     );
     await _database.saveNote(saved);
     await _loadNotes();
@@ -88,7 +89,9 @@ class _NotesPageState extends State<NotesPage> {
 
   String _preview(Note note) {
     final value = note.content.trim();
-    return value.isEmpty ? 'Sem texto' : value;
+    return value.isEmpty
+        ? (note.drawingData == null ? 'Sem texto' : 'Nota com desenho')
+        : value;
   }
 
   @override
