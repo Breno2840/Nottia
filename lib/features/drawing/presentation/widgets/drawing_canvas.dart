@@ -20,21 +20,38 @@ class DrawingCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onPanStart: (details) => onStrokeStart(details.localPosition),
-      onPanUpdate: (details) => onStrokeUpdate(details.localPosition),
-      onPanEnd: (_) => onStrokeEnd(),
-      child: RepaintBoundary(
-        child: CustomPaint(
-          painter: _DrawingPainter(
-            strokes: strokes,
-            currentStroke: currentStroke,
-            backgroundColor: Theme.of(context).colorScheme.surface,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final canvasSize = Size(
+          constraints.maxWidth,
+          constraints.maxHeight,
+        );
+
+        Offset normalize(Offset point) => Offset(
+              canvasSize.width == 0 ? 0 : point.dx / canvasSize.width,
+              canvasSize.height == 0 ? 0 : point.dy / canvasSize.height,
+            );
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanStart: (details) =>
+              onStrokeStart(normalize(details.localPosition)),
+          onPanUpdate: (details) =>
+              onStrokeUpdate(normalize(details.localPosition)),
+          onPanEnd: (_) => onStrokeEnd(),
+          child: RepaintBoundary(
+            child: CustomPaint(
+              size: canvasSize,
+              painter: _DrawingPainter(
+                strokes: strokes,
+                currentStroke: currentStroke,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+              ),
+              child: const SizedBox.expand(),
+            ),
           ),
-          child: const SizedBox.expand(),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -53,7 +70,10 @@ class _DrawingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawColor(backgroundColor, BlendMode.src);
-    for (final stroke in [...strokes, if (currentStroke != null) currentStroke!]) {
+    for (final stroke in [
+      ...strokes,
+      if (currentStroke != null) currentStroke!,
+    ]) {
       if (stroke.points.isEmpty) continue;
       final paint = Paint()
         ..color = Color(stroke.color)
@@ -61,13 +81,25 @@ class _DrawingPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke;
+      Offset scale(Offset point) => Offset(
+            point.dx * size.width,
+            point.dy * size.height,
+          );
       if (stroke.points.length == 1) {
-        canvas.drawCircle(stroke.points.first, stroke.width / 2, paint..style = PaintingStyle.fill);
+        canvas.drawCircle(
+          scale(stroke.points.first),
+          stroke.width / 2,
+          paint..style = PaintingStyle.fill,
+        );
         continue;
       }
-      final path = Path()..moveTo(stroke.points.first.dx, stroke.points.first.dy);
+      final path = Path()..moveTo(
+          scale(stroke.points.first).dx,
+          scale(stroke.points.first).dy,
+        );
       for (final point in stroke.points.skip(1)) {
-        path.lineTo(point.dx, point.dy);
+        final scaled = scale(point);
+        path.lineTo(scaled.dx, scaled.dy);
       }
       canvas.drawPath(path, paint);
     }
