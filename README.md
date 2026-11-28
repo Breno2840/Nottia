@@ -52,6 +52,36 @@ flutter run
 
 O identificador Android resultante será `com.breno2840.nottia`.
 
+
+### Configuração Android dos lembretes
+
+Depois de gerar a plataforma Android com `flutter create`, adicione ao `android/app/src/main/AndroidManifest.xml`, antes da tag `<application>`:
+
+```xml
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+```
+
+Dentro de `<application>`, registre os receptores de notificações agendadas:
+
+```xml
+<receiver
+    android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+<receiver
+    android:exported="false"
+    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+    <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+    </intent-filter>
+</receiver>
+```
+
+O Android também solicita permissão de notificações em tempo de execução. O acesso a alarmes exatos pode depender da versão do Android e da autorização concedida pelo usuário.
+
 ## Licença
 
 Este projeto é proprietário. Consulte o arquivo [LICENSE](LICENSE) antes de utilizar qualquer parte do código. A publicação do repositório não concede permissão de cópia, modificação ou redistribuição.
