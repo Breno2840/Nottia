@@ -15,7 +15,7 @@ class ReminderNotificationService {
     if (_initialized) return;
     tz_data.initializeTimeZones();
     final localTimezone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(localTimezone.identifier));
+    tz.setLocalLocation(tz.getLocation(localTimezone));
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const settings = InitializationSettings(android: android);
