@@ -8,6 +8,7 @@ class Note {
     this.isPinned = false,
     this.isArchived = false,
     this.deletedAt,
+    this.drawingData,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class Note {
   final bool isPinned;
   final bool isArchived;
   final DateTime? deletedAt;
+  final String? drawingData;
 
   factory Note.fromMap(Map<String, Object?> map) => Note(
         id: map['id']! as String,
@@ -30,6 +32,7 @@ class Note {
         deletedAt: map['deleted_at'] == null
             ? null
             : DateTime.parse(map['deleted_at']! as String),
+        drawingData: map['drawing_data'] as String?,
       );
 
   Map<String, Object?> toMap() => {
@@ -41,5 +44,6 @@ class Note {
         'is_pinned': isPinned ? 1 : 0,
         'is_archived': isArchived ? 1 : 0,
         'deleted_at': deletedAt?.toUtc().toIso8601String(),
+        'drawing_data': drawingData,
       };
 }
