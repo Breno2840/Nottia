@@ -1,8 +1,8 @@
 # Nottia
 
-Aplicativo de notas desenvolvido em Flutter, com foco em simplicidade, organização e funcionamento offline.
+Aplicativo de notas desenvolvido em Flutter, com foco em simplicidade, organização, personalização e funcionamento offline.
 
-> **Status:** estrutura inicial em desenvolvimento.
+> **Status:** fundação inicial em desenvolvimento.
 
 ## Identidade do projeto
 
@@ -12,29 +12,24 @@ Aplicativo de notas desenvolvido em Flutter, com foco em simplicidade, organiza�
 - **Framework:** Flutter
 - **Licença:** proprietária — todos os direitos reservados
 
-## Estrutura
+## Fundação atual
 
-```text
-lib/
-├── app/
-│   └── nottia_app.dart
-├── core/
-│   └── theme/
-│       └── app_theme.dart
-├── features/
-│   └── notes/
-│       ├── domain/
-│       │   └── models/
-│       │       └── note.dart
-│       └── presentation/
-│           └── pages/
-│               └── notes_page.dart
-└── main.dart
+- Material 3 com cinco paletas: Lavanda, Sálvia, Areia, Oceano e Grafite.
+- Modos claro, escuro e automático pelo sistema.
+- Tela inicial, configurações e tela Sobre com créditos.
+- Planejamento do produto em `docs/ROADMAP.md`.
 
-analysis_options.yaml
-pubspec.yaml
-LICENSE
-```
+As escolhas de aparência ainda ficam em memória durante a sessão. Persistência local será adicionada em uma etapa posterior.
+
+## Decisões do produto
+
+- Proteção por senha/PIN e biometria, ambas opcionais.
+- Criptografia local dos dados, independente do bloqueio de entrada.
+- Backup exportável criptografado ou sem criptografia adicional.
+- Editor com notas de texto e desenho combinados ou desenhos independentes.
+- Lembretes locais associados às notas.
+
+Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para o planejamento completo.
 
 ## Desenvolvimento
 
