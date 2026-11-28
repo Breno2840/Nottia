@@ -45,6 +45,14 @@ class _RemindersPageState extends State<RemindersPage> {
     }
   }
 
+  Note? _findNote(String? id) {
+    if (id == null) return null;
+    for (final note in _notes) {
+      if (note.id == id) return note;
+    }
+    return null;
+  }
+
   Future<void> _createReminder() async {
     final titleController = TextEditingController();
     DateTime selected = DateTime.now().add(const Duration(hours: 1));
@@ -172,7 +180,7 @@ class _RemindersPageState extends State<RemindersPage> {
         scheduledAt: selected,
         noteTitle: noteId == null
             ? null
-            : _notes.where((note) => note.id == noteId).firstOrNull?.title,
+            : _findNote(noteId)?.title,
       );
       await _database.saveReminder(reminder);
       await _load();
@@ -246,7 +254,7 @@ class _RemindersPageState extends State<RemindersPage> {
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final reminder = _reminders[index];
-                    final linked = _notes.where((n) => n.id == reminder.noteId).firstOrNull;
+                    final linked = _findNote(reminder.noteId);
                     return Card(
                       child: ListTile(
                         leading: Checkbox(
