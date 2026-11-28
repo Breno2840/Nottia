@@ -17,7 +17,8 @@ Aplicativo de notas desenvolvido em Flutter, com foco em simplicidade, organiza�
 - Material 3 com cinco paletas: Lavanda, Sálvia, Areia, Oceano e Grafite.
 - Modos claro, escuro e automático pelo sistema.
 - Tela inicial, configurações e tela Sobre com créditos.
-- Notas locais: criar, editar, excluir, fixar e pesquisar usando SQLite.
+- Notas locais: criar, editar, mover para a lixeira, fixar e pesquisar usando SQLite.
+- Lixeira com restauração, exclusão definitiva e remoção automática após 30 dias.
 - Preferências de paleta e modo de exibição salvas localmente.
 - Teste inicial do modelo de nota e GitHub Actions para análise/testes Flutter.
 - Planejamento do produto em `docs/ROADMAP.md`.
