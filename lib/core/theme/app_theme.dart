@@ -37,17 +37,9 @@ abstract final class AppTheme {
         centerTitle: false,
         elevation: 0,
       ),
-      cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLow,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        fillColor: scheme.surfaceContainerHighest.withOpacity(0.45),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
