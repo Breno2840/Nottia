@@ -19,12 +19,15 @@ Aplicativo de notas desenvolvido em Flutter, com foco em simplicidade, organiza�
 - Tela inicial, configurações e tela Sobre com créditos.
 - Notas locais: criar, editar, mover para a lixeira, fixar e pesquisar usando SQLite.
 - Lixeira com restauração, exclusão definitiva e remoção automática após 30 dias.
-- Editor inicial de desenho vetorial integrado às notas, com cores, espessura, desfazer e refazer.
+- Editor de desenho vetorial integrado às notas, com caneta, borracha, marca-texto, cores, espessura, desfazer e refazer.
+- Primeira tela de lembretes locais com data/hora, vínculo opcional a uma nota, conclusão e exclusão.
 - Preferências de paleta e modo de exibição salvas localmente.
 - Teste inicial do modelo de nota e GitHub Actions para análise/testes Flutter.
 - Planejamento do produto em `docs/ROADMAP.md`.
 
-A camada de criptografia ainda não foi implementada; nesta fase, as notas e desenhos são armazenados sem criptografia no SQLite.
+A camada de criptografia ainda não foi implementada; nesta fase, notas, desenhos e lembretes são armazenados sem criptografia no SQLite.
+
+O agendamento usa notificações locais do Android. A configuração final das permissões e dos receptores de inicialização do Android será concluída junto com a geração dos arquivos nativos de plataforma.
 
 ## Decisões do produto
 
