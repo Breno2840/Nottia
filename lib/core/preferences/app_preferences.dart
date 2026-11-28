@@ -12,10 +12,13 @@ class AppPreferences {
     final prefs = await SharedPreferences.getInstance();
     final paletteIndex = prefs.getInt(_paletteKey) ?? 0;
     final themeMode = prefs.getInt(_themeModeKey) ?? 0;
+    final safePaletteIndex = paletteIndex
+        .clamp(0, NottiaPalette.values.length - 1)
+        .toInt();
+    final safeThemeMode = themeMode.clamp(0, 2).toInt();
     return (
-      palette: NottiaPalette.values[
-          paletteIndex.clamp(0, NottiaPalette.values.length - 1)],
-      themeMode: themeMode.clamp(0, 2),
+      palette: NottiaPalette.values[safePaletteIndex],
+      themeMode: safeThemeMode,
     );
   }
 
@@ -26,6 +29,6 @@ class AppPreferences {
 
   static Future<void> saveThemeMode(int mode) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_themeModeKey, mode);
+    await prefs.setInt(_themeModeKey, mode.clamp(0, 2).toInt());
   }
 }
